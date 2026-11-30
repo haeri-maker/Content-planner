@@ -1939,6 +1939,14 @@ async function loadReportData(brand, offset) {
   }
   return {};
 }
+// 저장할 때 바탕이 되는 값: 그 주의 새 키에 있는 것만 (옛 offset 키의 다른 주 숫자를 끌어오면 안 돼요)
+async function loadReportDataStrict(brand, offset) {
+  try {
+    const { data } = await db.from('reports').select('data').eq('key', getReportKey(brand, offset)).single();
+    if (data?.data) return { ...data.data };
+  } catch {}
+  return {};
+}
 async function saveReportData(brand, offset, data) {
   const key = getReportKey(brand, offset);
   await db.from('reports').upsert({ key, data }, { onConflict: 'key' });
@@ -2099,7 +2107,7 @@ async function renderReport() {
     inp.addEventListener('input', async () => {
       const metric = inp.dataset.metric, week = inp.dataset.week;
       const offset = week==='cur' ? reportOffset : reportOffset-1;
-      const data = await loadReportData(brand, offset);
+      const data = await loadReportDataStrict(brand, offset);   // 옛 키 폴백 없이 그 주 데이터만
       data[metric] = inp.value;
       await saveReportData(brand, offset, data);
       // 증감률만 다시 계산 (전체 re-render 없이)
