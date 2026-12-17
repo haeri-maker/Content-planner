@@ -114,6 +114,8 @@ html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);colo
 .cell.c-today{outline:2px solid var(--a);outline-offset:-2px}
 .cdate{font-size:9.5px;color:var(--tx3);margin-bottom:2px;font-family:'DM Mono',monospace}
 .cell-thumb{width:100%;aspect-ratio:4/5;border-radius:4px;object-fit:cover;margin-bottom:3px;border:1px solid var(--bd);display:block}
+.cell-thumbs{display:flex;flex-direction:column;gap:3px;width:100%;margin-bottom:3px}
+.cell-thumb-multi{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;border:1px solid var(--bd);display:block}
 .cell-thumb-zone{width:100%;aspect-ratio:4/5;border-radius:4px;border:1.5px dashed var(--bd2);margin-bottom:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .12s;background:var(--bg3);font-size:8.5px;color:var(--tx3);gap:2px}
 .cell-thumb-zone:hover{border-color:var(--a);color:var(--a);background:var(--a-bg)}
 .chip{border-radius:4px;padding:3px 6px;margin-bottom:3px;font-size:10.5px;font-weight:500;display:block;line-height:1.4;cursor:pointer;transition:filter .1s}
@@ -1235,7 +1237,15 @@ function renderCal() {
       const upSlts = slts.filter(s=>!['plan','recruit'].includes(s.type));
       const ft = upSlts.length ? thumbFor(upSlts[0]) : null;
       let inner = `<div class="cdate">${day}</div>`;
-      if (ft) {
+      if (upSlts.length >= 2) {
+        // 같은 날 슬롯이 여러 개면: 전체 썸네일 크기(4:5)는 그대로, 가로로 나눠서 모두 표시
+        inner += '<div class="cell-thumbs">' + upSlts.slice(0,3).map(s => {
+          const t = thumbFor(s);
+          return t
+            ? `<img class="cell-thumb-multi" src="${t}" alt="">`
+            : `<div class="cell-thumb-multi cell-thumb-zone" onclick="triggerCellThumb('${s._id}',event)"><span style="font-size:11px">📋</span><span>썸네일</span><input type="file" accept="image/*" style="display:none" onchange="uploadCellThumb('${s._id}',this)"></div>`;
+        }).join('') + '</div>';
+      } else if (ft) {
         inner += `<img class="cell-thumb" src="${ft}" alt="">`;
       } else if (upSlts.length) {
         inner += `<div class="cell-thumb-zone" onclick="triggerCellThumb('${upSlts[0]._id}',event)">
